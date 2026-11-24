@@ -8,12 +8,18 @@
     "export": "slidev export",
     "dev:en": "slidev slides.en.md --open",
     "build:en": "slidev build slides.en.md --out dist-en",
-    "export:en": "slidev export slides.en.md"
+    "export:en": "slidev export slides.en.md",
+    "dev:arch": "slidev slides.architecture.md --open",
+    "build:arch": "slidev build slides.architecture.md --out dist-arch",
+    "export:arch": "slidev export slides.architecture.md"
   },
   "dependencies": {
     "@slidev/cli": "^53.1.0",
     "@slidev/theme-default": "latest",
     "@slidev/theme-seriph": "latest",
     "vue": "^3.5.33"
+  },
+  "devDependencies": {
+    "playwright-chromium": "^1.65.1"
   }
 }
