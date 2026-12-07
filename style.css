@@ -10,3 +10,18 @@ h1 {
   text-shadow: 0 0 18px rgba(34, 211, 238, 0.55);
 }
 h1 code{font-size:.75em;background:transparent;padding:0;-webkit-text-fill-color:#facc15;color:#facc15;text-shadow:none}
+
+.ignite .slidev-layout h1 + p {
+  opacity: 1 !important;
+}
+
+.slidev-note,
+.slidev-note * {
+  color: #f1f5f9 !important;
+  opacity: 1 !important;
+}
+
+.slidev-note {
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
