@@ -13,10 +13,10 @@ duration: 5min
 
 # Van AKS naar ACA
 
-Wat komt er kijken bij een applicatie in de cloud? 20 slides, 15 seconden per slide
+Wat komt er kijken bij een applicatie in de cloud?
 
 <!--
-Goedemiddag! Vijf minuten, twintig slides. Ik laat zien wat er écht komt kijken bij het deployen van een applicatie in de cloud, aan de hand van onze migratie van AKS naar Azure Container Apps. Met de littekens erbij.
+Goedemiddag! Vijf minuten, twintig slides. Ik laat zien wat er écht komt kijken bij het deployen van een applicatie in de cloud, aan de hand van onze migratie van AKS naar Azure Container Apps. Spoiler: het was niet met één commando.
 -->
 
 ---
@@ -30,7 +30,7 @@ Niet de code, maar alles eromheen:
 **netwerk · security · DNS · logging · frontend**
 
 <!--
-De build slaagt, de tests zijn groen. En dan begint het deployen. Het lastige zit niet in de code, maar in het opzetten: netwerk, security, DNS en logging. Staat het eenmaal, dan staat het als een huis, als je het tenminste goed aanpakt.
+De build slaagt, de tests zijn groen. En dan begint het deployen. Het lastige zit niet in de code, maar in het opzetten van netwerk, security, DNS en logging. Staat het eenmaal, dan staat het als een huis, als je het tenminste goed aanpakt.
 -->
 
 ---
