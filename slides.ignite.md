@@ -30,19 +30,23 @@ Niet de code, maar alles eromheen:
 **netwerk · security · DNS · logging · frontend**
 
 <!--
-De build slaagt, de tests zijn groen. Dan begint het deployen pas. Als developer denk je aan een pipeline en een container, maar het meeste werk zit in alles eromheen: netwerk, security, DNS en logging.
+De build slaagt, de tests zijn groen. En dan begint het deployen. Het lastige zit niet in de code, maar in het opzetten: netwerk, security, DNS en logging. Staat het eenmaal, dan staat het als een huis, als je het tenminste goed aanpakt.
 -->
 
 ---
 
 # Wat is een Azure Container App?
 
-Een **serverless containerplatform**: containers draaien zonder zelf een cluster te beheren.
+<div class="mt-6">
 
-<img src="/aca-schip.svg" class="mx-auto mt-4 h-60 rounded-xl shadow-xl" />
+Een **serverless containerplatform** van Azure: jij levert de container, Azure regelt de rest.
+
+</div>
+
+<img src="/aca-schip.svg" class="mx-auto mt-8 h-72 rounded-xl shadow-xl relative -left-12" />
 
 <!--
-Container Apps zit qua beheer tussen App Service en AKS in. Meer vrijheid dan App Service, minder werk dan AKS. Jij levert containers, Azure beheert het Kubernetes-cluster eronder.
+Een container is je applicatie, verpakt met alles wat hij nodig heeft. Container Apps draait die voor je. Serverless betekent niet dat er geen servers zijn. Jij levert de container aan, en Azure beheert de servers eronder: installeren, patchen, beveiligen en schalen.
 -->
 
 ---
@@ -58,7 +62,7 @@ Container Apps zit qua beheer tussen App Service en AKS in. Meer vrijheid dan Ap
 - VNet-integratie en private endpoints
 
 <!--
-Geen nodes, upgrades of manifests. Je schaalt automatisch, zelfs naar nul: geen verkeer, geen kosten. Ingress, certificaten en revisions zitten erin, en je draait in je eigen VNet. Standaard containers, dus geen lock-in.
+Je hebt geen Kubernetes-kennis nodig. Je schaalt automatisch, zelfs naar nul: geen verkeer, geen kosten. Ingress en certificaten zijn ingebouwd, en je draait in je eigen VNet. Standaard containers, dus je zit niet vast aan Azure.
 -->
 
 ---
@@ -72,7 +76,7 @@ Kubernetes + **KEDA** + **Dapr** + **Envoy**
 Allemaal open source, allemaal door Azure beheerd
 
 <!--
-Onder de motorkap draait gewoon Kubernetes, maar die laag is verborgen. KEDA doet het schalen, Dapr de microservice-bouwstenen en Envoy het verkeer. Wij hoeven niets te installeren of te upgraden.
+Onder de motorkap draait gewoon Kubernetes, maar die laag is verborgen. KEDA doet het schalen op basis van events, Dapr levert bouwstenen voor microservices en Envoy regelt het verkeer. Geschikt voor API's, microservices, jobs en achtergrondverwerking: alles wat in een container past.
 -->
 
 ---
@@ -88,7 +92,7 @@ AKS was stabiel. **Maar:**
 - Steile leercurve: YAML, Helm, RBAC
 
 <!--
-AKS was niet het probleem qua stabiliteit. Maar we betaalden voor nodes die 24/7 draaiden voor slechts vier workloads. En de upgrades en het onderhoud kostten veel tijd en Kubernetes-kennis.
+AKS is Kubernetes in Azure: een eigen cluster dat je zelf beheert. Het was niet het probleem qua stabiliteit. Maar we betaalden voor nodes die 24/7 draaiden voor slechts vier workloads. En de upgrades en het onderhoud kostten veel tijd en Kubernetes-kennis.
 -->
 
 ---
@@ -101,7 +105,7 @@ AKS was niet het probleem qua stabiliteit. Maar we betaalden voor nodes die 24/7
 <img src="/aks-buszijn.svg" class="absolute right-12 bottom-16 w-96 rounded-xl" />
 
 <!--
-De bus factor: hoeveel mensen mogen er door een bus geraakt worden voordat het project stilvalt? Bij ons was dat één. Problemen met nodes, netwerk of kwetsbaarheden lossen wij zelf op, zonder specialistisch team.
+De bus factor: hoeveel mensen mogen er door een bus geraakt worden voordat het project stilvalt? Bij ons was dat één. Problemen met nodes, netwerk of kwetsbaarheden moeten wij zelf oplossen, zonder specialistisch team.
 -->
 
 ---
@@ -115,7 +119,28 @@ Publieke URL. HTTPS. Cadeau.
 **Dan komt de eis: alleen via het VNet 🔒**
 
 <!--
-Een container app maken is in het begin heel makkelijk. Eén commando, publieke URL, certificaat erbij. Perfect voor een demo. Maar bij ons mag niets publiek bereikbaar zijn. En daar begon het gedoe.
+Een container app maken is in het begin heel makkelijk. Eén commando, en je krijgt een publieke URL en een certificaat erbij. Perfect voor een demo. Maar bij ons mag geen enkele applicatie of server publiek bereikbaar zijn. En daar begon de ellende.
+-->
+
+---
+
+# Het Azure-woordenboek
+
+<img src="/term-kantoor.svg" class="absolute right-8 bottom-4 w-96 rounded-xl" />
+
+<div class="w-[55%]">
+
+| | |
+|---|---|
+| **VNet / subnet** | je eigen virtuele LAN |
+| **NSG** | de portier van je subnet |
+| **Route table** | de wegwijzer |
+| **Private endpoint** | een achterdeur met privé-IP |
+| **Private DNS zone** | een geheim telefoonboek |
+
+</div>
+<!--
+Eerst even wat terminologie. Zie je netwerk als een kantoorgebouw met afgesloten afdelingen. Bij elke afdeling staat een portier die bepaalt wie erin mag. Voor speciale diensten maak je een eigen ingang, en DNS zorgt dat iedereen die vindt.
 -->
 
 ---
@@ -129,25 +154,7 @@ Een container app maken is in het begin heel makkelijk. Eén commando, publieke 
 - Key Vault, Service Bus, Storage en registry: ook privé
 
 <!--
-Geen publiek endpoint betekent: de environment in een eigen subnet met eisen aan grootte en delegation. Daarnaast moeten alle diensten eromheen ook privé bereikbaar zijn. Dat vraagt private endpoints en private DNS.
--->
-
----
-
-# Het Azure-woordenboek
-
-<img src="/term-vnet.svg" class="absolute right-8 bottom-4 w-80 rounded-xl" />
-
-| | |
-|---|---|
-| **VNet / subnet** | je eigen virtuele LAN |
-| **NSG** | de uitsmijter van je subnet |
-| **Route table** | het verkeersbord |
-| **Private endpoint** | een achterdeur met privé-IP |
-| **Private DNS zone** | een geheim telefoonboek |
-
-<!--
-Even de begrippen. Een VNet is je eigen netwerk, een subnet een stukje daarvan. De NSG is de uitsmijter, de route table het verkeersbord. Een private endpoint is een achterdeur naar een Azure-dienst, en de private DNS zone het telefoonboek erbij.
+Container apps draaien in een container app environment, dat komt in een eigen subnet met eisen aan de grootte. Dat subnet moet exclusief voor Container Apps zijn. Ook alle diensten eromheen mogen alleen privé bereikbaar zijn, dat betekent dat je private endpoints en private DNS zones nodig hebt.
 -->
 
 ---
@@ -161,21 +168,21 @@ Ons VNet is een **spoke**, gepeerd met de **firewall-hub** van BMW
 Alles naar buiten komt langs de portier 🛂
 
 <!--
-Ons VNet hangt aan een centrale firewall-hub. Een route table stuurt al het uitgaande verkeer eerst langs die firewall. Azure-diensten staan open, de rest is dicht.
+Hub en spoke: de hub is het hoofdkantoor, met de firewall en de verbinding naar het bedrijfsnetwerk. Ons VNet is een spoke, een afdeling die daaraan gekoppeld is. Verkeer naar buiten gaat eerst langs die firewall. Azure-diensten staan open, de rest is dicht.
 -->
 
 ---
 
 # Wachten op Tufin ⏳
 
-<img src="/term-nsg.svg" class="absolute right-12 bottom-16 w-96 rounded-xl" />
+<img src="/term-nsg-ignite.svg" class="absolute right-12 bottom-16 w-96 rounded-xl" />
 
-Extra URL nodig? Aanvragen in het Manage Portal.
+Een link naar een externe URL werkt niet: je hebt een firewall rule nodig.
 
-Vier ogen goedkeuren. Dan **±15 minuten** wachten.
+Vier ogen goedkeuren. Dan gemiddeld **3 dagen** wachten.
 
 <!--
-Wil je naar een externe URL, dan vraag je een whitelisting aan in het Manage Portal. Die wordt in Tufin door vier ogen goedgekeurd, en dan wacht je zo'n vijftien minuten. Plan dat dus vooruit in je ontwikkelwerk.
+Een link naar een externe URL werkt niet zomaar, dan heb je een firewall rule nodig. Die vraag je aan en komt in Tufin terecht, het systeem waarin firewallregels worden beheerd en goedgekeurd. Voor die approval wacht je gemiddeld drie dagen. Plan dat dus vooruit.
 -->
 
 ---
@@ -190,7 +197,7 @@ Wil je naar een externe URL, dan vraag je een whitelisting aan in het Manage Por
 - ⏳ **Tufin**: firewallregels
 
 <!--
-Alles in Terraform, was het idee. In de praktijk wisselen we af: VNet aanvragen in de portal, infra in Terraform, DNS-zones weer onboarden in de portal, en firewallregels via Tufin. Eén commando bestaat niet.
+Alles als code in Terraform, dat is het doel. Maar in de praktijk lukt dat niet helemaal, we wisselen af: VNet aanvragen in de portal, andere componenten in Terraform, DNS-zones weer onboarden in de portal, en firewallregels via Tufin. Dus niet alles kan in Terraform.
 -->
 
 ---
@@ -204,12 +211,12 @@ Alles in Terraform, was het idee. In de praktijk wisselen we af: VNet aanvragen 
 klinkt als *internet*, maar betekent in een interne environment: **iedereen in het VNet** 🤯
 
 <!--
-Ingress heeft twee knoppen: de environment en de app. external_enabled klinkt als internet, maar in een interne environment betekent het alleen: iedereen in het VNet. Het internet komt bij ons via Front Door, collega's via VPN.
+Ingress bepaalt welk verkeer je containers mag bereiken. Je hebt twee deuren: de buitendeur op environment-niveau, intern of publiek, en de binnendeur per app: external of internal. In een interne environment betekent external dus alleen: iedereen in het VNet.
 -->
 
 ---
 
-# De frontend: een App Service
+# De frontend: een Azure App Service
 
 <img src="/app-service-5.svg" class="absolute right-12 bottom-16 w-96 rounded-xl" />
 
@@ -219,7 +226,7 @@ nginx-container met de Angular-app
 - **Private endpoint**: naar binnen
 
 <!--
-De frontend draait als nginx-container op een App Service, met de bestanden in Blob Storage. VNet-integratie regelt het uitgaande verkeer, een private endpoint het inkomende. Je hebt meestal allebei nodig, en dat is een veelgemaakte fout.
+De frontend draait als nginx-container op een Azure App Service, met de static content en de nginx-configuratie in Blob Storage. VNet-integratie regelt het uitgaande verkeer, een private endpoint het inkomende. Je hebt allebei nodig, en vergeet je er één, vergeet het dan maar.
 -->
 
 ---
@@ -235,7 +242,7 @@ Maar ons adres is **intern**...
 → publieke `TXT` + `CNAME` voor een interne naam
 
 <!--
-De lastigste stap. App Service wil bewijs van eigenaarschap in de publieke DNS, terwijl onze app volledig intern is. Dus zetten we een publieke CNAME en TXT voor een interne naam. Het echte verkeer loopt daarna via de private DNS zone.
+Wil je een custom domeinnaam, dan wil App Service bewijs van eigenaarschap in de publieke DNS, terwijl onze app volledig intern is. Dus moeten we een publieke CNAME en TXT zetten voor een interne naam. Het verkeer loopt pas daarna via de private DNS zone.
 -->
 
 ---
@@ -249,7 +256,7 @@ De lastigste stap. App Service wil bewijs van eigenaarschap in de publieke DNS, 
 - Alles via **Private Link**
 
 <!--
-Publiek komt het verkeer binnen via Front Door. Die routeert de root naar de App Service en de services naar de container apps, allemaal via Private Link. Zo blijft het internet buiten het VNet.
+Publiek verkeer komt binnen via Front Door. Die routeert de root naar de App Service en de services naar de container apps. Alles via Private Link. De moeilijkheid: elke private link moet je goedkeuren bij de doelresource zelf, dus op de App Service en op de container app environment. Daar kwamen we pas laat achter.
 -->
 
 ---
@@ -260,12 +267,12 @@ Publiek komt het verkeer binnen via Front Door. Die routeert de root naar de App
 
 - Log Analytics: eerst **KQL** leren, dan 5 minuten wachten 😴
 - Log stream: geen historie, geen zoeken
-- Logs, traces, metrics: **drie schermen, nul overzicht**
+- Logs, traces, metrics: **op verschillende plaatsen, nul overzicht**
 
 Ons alternatief: **Grafana · Loki · Tempo · Mimir** 🔥
 
 <!--
-De ingebouwde Azure-logging beviel niet: KQL, vertraging en losse schermen. Dus hosten we zelf Grafana met Loki voor logs, Tempo voor traces en Mimir voor metrics, als container apps in dezelfde environment. Eindelijk alles op één plek.
+De ingebouwde Azure-logging beviel niet: KQL, vertraging, en logs, traces en metrics op verschillende plaatsen. Dus hosten we zelf Grafana met Loki voor logs, Tempo voor traces en Mimir voor metrics, als container apps in dezelfde environment. Eindelijk alles op één plek.
 -->
 
 ---
@@ -281,7 +288,7 @@ De ingebouwde Azure-logging beviel niet: KQL, vertraging en losse schermen. Dus 
 Per dienst een subnet met NSG, private endpoints en private DNS
 
 <!--
-Het eindresultaat. Internet komt binnen via Front Door met WAF en Private Link. Intranet via VPN en de firewall-hub. In ons spoke-VNet heeft elke dienst een eigen subnet met NSG, private endpoints en private DNS. Container apps, App Service en Grafana-stack erin.
+Het eindresultaat. Jullie hebben nu 15 seconden om dit plaatje te lezen, succes! Internet komt binnen via Front Door, intranet via VPN en de firewall-hub. In ons VNet heeft elke dienst een eigen subnet met NSG, private endpoints en private DNS.
 -->
 
 ---
@@ -291,10 +298,10 @@ Het eindresultaat. Internet komt binnen via Front Door met WAF en Private Link. 
 <img src="/migratie.svg" class="absolute right-12 bottom-16 w-96 rounded-xl" />
 
 - Je applicatie is maar een deel van het verhaal
-- Praat vroeg met de netwerk- en firewallbeheerders
+- Praat vroeg met de infra-architecten
 - Leg alles vast als **Infrastructure as Code**
 - *Serverless* = het netwerk blijft wél jouw probleem
 
 <!--
-Vier lessen. Je applicatie is een klein deel, de rest is netwerk, security en beheer. Praat vroeg met de mensen met de sleutels. Leg alles vast als code. En serverless betekent niet geen servers, maar dat het niet meer jouw probleem is. Het netwerk blijft dat wel. Dank je wel!
+Vier lessen. Je applicatie is een klein deel, de rest is netwerk, security en beheer. Praat vroeg met de infra-architecten, soms hebben ze nuttige tips. Leg alles vast als code. En serverless betekent niet geen servers, maar dat het niet meer jouw probleem is. Het netwerk blijft dat wel. Dank je wel!
 -->

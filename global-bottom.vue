@@ -1,22 +1,28 @@
 <script setup>
-import { onMounted, onUnmounted } from 'vue'
+import { onMounted, onUnmounted, watch } from 'vue'
 import { useNav } from '@slidev/client'
 import configs from '#slidev/configs'
 
-// Alleen voor de Ignite-deck: elke 15 seconden automatisch naar de volgende slide
+// Alleen voor de Ignite-deck: vanaf slide 2 elke 15 seconden automatisch door.
+// De titelslide wacht op een handmatige druk op spatie.
 const { go, currentPage, total } = useNav()
 let timer
+
+function restart() {
+  clearTimeout(timer)
+  if (currentPage.value > 1 && currentPage.value < total.value) {
+    timer = setTimeout(() => go(currentPage.value + 1), 15000)
+  }
+}
 
 onMounted(() => {
   if (!String(configs.title).includes('Ignite')) return
   document.documentElement.classList.add('ignite')
-  timer = setInterval(() => {
-    if (currentPage.value >= total.value) clearInterval(timer)
-    else go(currentPage.value + 1)
-  }, 15000)
+  restart()
+  watch(currentPage, restart)
 })
 
-onUnmounted(() => clearInterval(timer))
+onUnmounted(() => clearTimeout(timer))
 </script>
 
 <template></template>
