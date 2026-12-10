@@ -16,7 +16,7 @@ duration: 5min
 Wat komt er kijken bij een applicatie in de cloud?
 
 <!--
-Goedemiddag! Vijf minuten, twintig slides. Ik laat zien wat er écht komt kijken bij het deployen van een applicatie in de cloud, aan de hand van onze migratie van AKS naar Azure Container Apps. Spoiler: het was niet met één commando.
+Goedenavond! Hou je vast, want ik heb weinig tijd en veel te vertellen. Ik laat zien wat er écht komt kijken bij het deployen van een applicatie in de cloud, aan de hand van onze migratie van AKS naar Azure Container Apps. Spoiler: het was niet met één commando, en we hebben onderweg veel geleerd.
 -->
 
 ---
@@ -46,7 +46,7 @@ Een **serverless containerplatform** van Azure: jij levert de container, Azure r
 <img src="/aca-schip.svg" class="mx-auto mt-8 h-72 rounded-xl shadow-xl relative -left-12" />
 
 <!--
-Een container is je applicatie, verpakt met alles wat hij nodig heeft. Container Apps draait die voor je. Serverless betekent niet dat er geen servers zijn. Jij levert de container aan, en Azure beheert de servers eronder: installeren, patchen, beveiligen en schalen.
+Azure Container Apps is een serverless clouddienst waarmee je containers draait, zonder zelf Kubernetes of servers te beheren. Jij levert alleen je container aan. Azure regelt het schalen, zelfs terug naar nul om kosten te besparen, de netwerkbeveiliging en het verkeersbeheer.
 -->
 
 ---
@@ -119,7 +119,7 @@ Publieke URL. HTTPS. Cadeau.
 **Dan komt de eis: alleen via het VNet 🔒**
 
 <!--
-Een container app maken is in het begin heel makkelijk. Eén commando, en je krijgt een publieke URL en een certificaat erbij. Perfect voor een demo. Maar bij ons mag geen enkele applicatie of server publiek bereikbaar zijn. En daar begon de ellende.
+Een container app maken lijkt in het begin heel makkelijk. Eén commando, en je krijgt een publieke URL en een certificaat erbij. Perfect voor een demo. Maar bij ons mag geen enkele applicatie of server publiek bereikbaar zijn. En daar begon de ellende.
 -->
 
 ---
@@ -134,13 +134,12 @@ Een container app maken is in het begin heel makkelijk. Eén commando, en je kri
 |---|---|
 | **VNet / subnet** | je eigen virtuele LAN |
 | **NSG** | de portier van je subnet |
-| **Route table** | de wegwijzer |
 | **Private endpoint** | een achterdeur met privé-IP |
 | **Private DNS zone** | een geheim telefoonboek |
 
 </div>
 <!--
-Eerst even wat terminologie. Zie je netwerk als een kantoorgebouw met afgesloten afdelingen. Bij elke afdeling staat een portier die bepaalt wie erin mag. Voor speciale diensten maak je een eigen ingang, en DNS zorgt dat iedereen die vindt.
+Eerst even wat terminologie. Zie je VNet als een kantoorgebouw met afgesloten afdelingen, de subnets. Bij elke afdeling staat een portier, de NSG, die bepaalt wie erin mag. Voor speciale diensten maak je een eigen ingang, het private endpoint, en DNS zorgt dat iedereen die vindt.
 -->
 
 ---
@@ -149,26 +148,26 @@ Eerst even wat terminologie. Zie je netwerk als een kantoorgebouw met afgesloten
 
 <img src="/aca-netwerk.svg" class="absolute right-8 bottom-8 w-[26rem] rounded-xl" />
 
-- Environment in een eigen **subnet** (/27, delegation)
+- **Container App Environment** met eigen **subnet** (/27) en delegation
 - **NSG** en **route table** erbij
 - Key Vault, Service Bus, Storage en registry: ook privé
 
 <!--
-Container apps draaien in een container app environment, dat komt in een eigen subnet met eisen aan de grootte. Dat subnet moet exclusief voor Container Apps zijn. Ook alle diensten eromheen mogen alleen privé bereikbaar zijn, dat betekent dat je private endpoints en private DNS zones nodig hebt.
+Container apps draaien in een container app environment. Dat komt in een eigen subnet, exclusief voor Container Apps. Alle diensten eromheen zijn alleen privé bereikbaar. Dat betekent dat je private endpoints en private DNS zones nodig hebt.
 -->
 
 ---
 
-# Hub en spoke: ons VNet is geen eiland
+# Ons VNet is geen eiland 🏝️
 
 <img src="/hub-4.svg" class="absolute right-12 bottom-16 w-96 rounded-xl" />
 
-Ons VNet is een **spoke**, gepeerd met de **firewall-hub** van BMW
-
-Alles naar buiten komt langs de portier 🛂
+- **Hub-Spoke** netwerk
+- Ons VNet is een **spoke**, gepeerd met de **firewall-hub** van BMW
+- Alles naar buiten komt langs de firewall 🧱
 
 <!--
-Hub en spoke: de hub is het hoofdkantoor, met de firewall en de verbinding naar het bedrijfsnetwerk. Ons VNet is een spoke, een afdeling die daaraan gekoppeld is. Verkeer naar buiten gaat eerst langs die firewall. Azure-diensten staan open, de rest is dicht.
+De hub is het hoofdkantoor, met de firewall en de verbinding naar het bedrijfsnetwerk. Ons VNet is een spoke, een vestiging die aan het hoofdkantoor gekoppeld is. Verkeer naar buiten gaat eerst langs de firewall. Azure-diensten staan open, de rest is dicht.
 -->
 
 ---
@@ -182,7 +181,7 @@ Een link naar een externe URL werkt niet: je hebt een firewall rule nodig.
 Vier ogen goedkeuren. Dan gemiddeld **3 dagen** wachten.
 
 <!--
-Een link naar een externe URL werkt niet zomaar, dan heb je een firewall rule nodig. Die vraag je aan en komt in Tufin terecht, het systeem waarin firewallregels worden beheerd en goedgekeurd. Voor die approval wacht je gemiddeld drie dagen. Plan dat dus vooruit.
+Een link naar een externe URL werkt niet zomaar, dan heb je een firewall rule nodig. Die vraag je aan en komt in Tufin terecht, het systeem waarin firewallregels worden beheerd en goedgekeurd. Voor die approval wacht je gemiddeld drie dagen. Plan dat dus vooruit, anders sta je stil.
 -->
 
 ---
@@ -197,7 +196,7 @@ Een link naar een externe URL werkt niet zomaar, dan heb je een firewall rule no
 - ⏳ **Tufin**: firewallregels
 
 <!--
-Alles als code in Terraform, dat is het doel. Maar in de praktijk lukt dat niet helemaal, we wisselen af: VNet aanvragen in de portal, andere componenten in Terraform, DNS-zones weer onboarden in de portal, en firewallregels via Tufin. Dus niet alles kan in Terraform.
+Alles als code in Terraform, dat is het doel. Maar in de praktijk lukt dat niet helemaal, we moeten afwisselen: VNet aanvragen in de portal, andere componenten in Terraform, DNS-zones weer onboarden in de portal, en firewallregels via Tufin. Dus niet alles kan in Terraform.
 -->
 
 ---
@@ -211,7 +210,7 @@ Alles als code in Terraform, dat is het doel. Maar in de praktijk lukt dat niet 
 klinkt als *internet*, maar betekent in een interne environment: **iedereen in het VNet** 🤯
 
 <!--
-Ingress bepaalt welk verkeer je containers mag bereiken. Je hebt twee deuren: de buitendeur op environment-niveau, intern of publiek, en de binnendeur per app: external of internal. In een interne environment betekent external dus alleen: iedereen in het VNet.
+Ingress bepaalt welk verkeer je containers mag bereiken. Je hebt twee deuren: de buitendeur op environment-niveau, intern of publiek, en de binnendeur per container app: external of internal. In een interne environment betekent external dus alleen: iedereen in het VNet.
 -->
 
 ---
@@ -226,7 +225,7 @@ nginx-container met de Angular-app
 - **Private endpoint**: naar binnen
 
 <!--
-De frontend draait als nginx-container op een Azure App Service, met de static content en de nginx-configuratie in Blob Storage. VNet-integratie regelt het uitgaande verkeer, een private endpoint het inkomende. Je hebt allebei nodig, en vergeet je er één, vergeet het dan maar.
+De frontend draait op een Azure App Service: een cloudplatform (PaaS) voor webapplicaties. VNet-integratie regelt het uitgaande verkeer, een private endpoint het inkomende. Je hebt allebei nodig, en vergeet je er één, vergeet het dan maar.
 -->
 
 ---
@@ -303,5 +302,5 @@ Het eindresultaat. Jullie hebben nu 15 seconden om dit plaatje te lezen, succes!
 - *Serverless* = het netwerk blijft wél jouw probleem
 
 <!--
-Vier lessen. Je applicatie is een klein deel, de rest is netwerk, security en beheer. Praat vroeg met de infra-architecten, soms hebben ze nuttige tips. Leg alles vast als code. En serverless betekent niet geen servers, maar dat het niet meer jouw probleem is. Het netwerk blijft dat wel. Dank je wel!
+Vier lessen. Je applicatie is een klein deel, de rest is netwerk, security en beheer. Praat vroeg met de infra-architecten, soms hebben ze nuttige tips. Leg alles vast als code. En bij serverless draai je nog steeds op servers, maar die zijn niet meer jouw probleem. Het netwerk blijft dat wel. Dank je wel!
 -->
